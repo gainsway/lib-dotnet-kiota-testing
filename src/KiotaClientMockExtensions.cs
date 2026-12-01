@@ -48,27 +48,21 @@ public static class KiotaClientMockExtensions
             : urlTemplate;
 
         // Step 2: Normalize query parameters {?param1,param2} to {?queryParam1,queryParam2}
-        cleanedUrl = Regex.Replace(
-            cleanedUrl,
-            @"\{\?([^}]+)\}",
-            match =>
-            {
-                var queryParams = match.Groups[1].Value.Split(',');
-                var normalizedParams = queryParams
-                    .Select((_, index) => $"queryParam{index + 1}")
-                    .ToArray();
-                return $"{{?{string.Join(",", normalizedParams)}}}";
-            }
-        );
+        cleanedUrl = Regex.Replace(cleanedUrl, @"\{\?([^}]+)\}", match =>
+        {
+            var queryParams = match.Groups[1].Value.Split(',');
+            var normalizedParams = queryParams
+                .Select((_, index) => $"queryParam{index + 1}")
+                .ToArray();
+            return $"{{?{string.Join(",", normalizedParams)}}}";
+        });
 
         // Step 3: Replace path parameters with positional names: {pathParam1}, {pathParam2}, etc.
         // This allows {id}, {fundId}, {fund-id}, {fund%2Did} to all match the same position
         // but maintains position validation so {fundId}/something/{activityId} matches structure
         var pathParamIndex = 1;
-        cleanedUrl = Regex.Replace(
-            cleanedUrl,
-            @"\{([^?}][^}]*)\}",
-            match => $"{{pathParam{pathParamIndex++}}}"
+        cleanedUrl = Regex.Replace(cleanedUrl, @"\{([^?}][^}]*)\}", match =>
+            $"{{pathParam{pathParamIndex++}}}"
         );
 
         // Step 4: Ensure leading slash for consistent matching
